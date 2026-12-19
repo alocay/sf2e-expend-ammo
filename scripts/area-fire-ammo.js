@@ -3,7 +3,8 @@
 // to those cards (players only), with a confirm box to correct the amount, and an Undo.
 
 import {
-  MODULE_ID, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, planSpend, shortNotice, tracksUses
+  MODULE_ID, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, planSpend, refundAmount,
+  shortNotice, tracksUses
 } from "./ammo-math.js";
 import { openConfirmBox } from "./confirm-box.js";
 import { targetCount } from "./targets.js";
@@ -89,6 +90,10 @@ function onRenderMessage(message, root) {
       event.preventDefault();
       onExpendClick(message, event.shiftKey);
     });
+    content.querySelector("[data-afa-undo]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      once(message, () => undo(message));
+    });
   } catch (err) {
     console.error(`${MODULE_ID} | couldn't add the Expend ammo button`, err);
   }
@@ -148,4 +153,22 @@ export async function expend(message, cost) {
   await message.update({
     [`flags.${MODULE_ID}.expended`]: { amount: take, ammoUuid: ammo.uuid, by: game.user.id, unit, autoDestroy }
   });
+}
+
+/** Give back the amount taken, to the same ammo item. Strikes and reloads since then are kept. */
+export async function undo(message) {
+  const expended = message.flags[MODULE_ID]?.expended;
+  if (!expended) return;
+  const ammo = await fromUuid(expended.ammoUuid);
+  if (!ammo) {
+    ui.notifications.warn("The ammo this shot used is gone, so nothing was given back.");
+    return;
+  }
+  const uses = tracksUses(ammo);
+  const max = uses ? ammo.system.uses.max : Infinity;
+  await ammo.update({
+    [uses ? "system.uses.value" : "system.quantity"]: refundAmount(ammoRemaining(ammo), max, expended.amount)
+  });
+  if (expended.autoDestroy) await ammo.update({ "system.uses.autoDestroy": true });
+  await message.unsetFlag(MODULE_ID, "expended");
 }
