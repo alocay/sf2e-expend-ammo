@@ -25,7 +25,7 @@ Only loaded ammo is spent. If there isn't enough, it spends what's there. Spare 
 
 ## Undo
 
-**Undo** gives back the amount that was spent, to the same ammo item. Strikes fired since then stay spent. If that item is gone, nothing is given back.
+**Undo** gives back the amount that was spent, to the same ammo item. Strikes fired since then stay spent. If the shot destroyed the ammo (e.g. an emptied chem tank), Undo brings it back: into the weapon, or into the inventory if the weapon has been reloaded since. If the item is gone for another reason, nothing is given back.
 
 ## Good to know
 
@@ -33,7 +33,7 @@ Only loaded ammo is spent. If there isn't enough, it spends what's there. Spare 
 - Hidden creatures aren't counted: the count only includes tokens you can see, so it can differ between players and the GM.
 - A creature is counted when its center is in the cone. Correct edge cases in the confirm box.
 - Counting from the cone needs a system version that places areas as scene regions. Otherwise the shooter's targets are used.
-- An emptied chem tank stays loaded at 0 until you reload, instead of being deleted, so Undo works.
+- Disposable ammo (chem tanks, projectile rounds) is destroyed when the last of it is spent, as with a Strike. Batteries stay at 0.
 - Works with [SF2e Glitching Items](https://github.com/alocay/sf2e-glitching-items), but doesn't need it. If the glitch check critically fails, the button reads `Expend ammo (glitched: didn't fire)` and suggests 0.
 
 ## Install

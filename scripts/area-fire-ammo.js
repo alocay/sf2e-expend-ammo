@@ -145,20 +145,61 @@ export async function expend(message, cost) {
   if (take === 0) return;
 
   const uses = tracksUses(ammo);
-  const autoDestroy = uses && left === 0 && !!ammo.system.uses.autoDestroy;
-  // The system won't write 0 uses to an auto-destroy item (a chem tank): it would stay at 1
-  // and couldn't be reloaded. Undo turns auto-destroy back on.
-  if (autoDestroy) await ammo.update({ "system.uses.autoDestroy": false });
-  await ammo.update({ [uses ? "system.uses.value" : "system.quantity"]: left });
+  const destroyed = left === 0 && isDestroyedWhenEmpty(info) ? spentSource(ammo) : null;
+  if (!destroyed) await ammo.update({ [uses ? "system.uses.value" : "system.quantity"]: left });
+  else if (uses && ammo.quantity > 1) {
+    // Top tank of a stack: that one is gone, the next is full.
+    await ammo.update({ "system.quantity": ammo.quantity - 1, "system.uses.value": ammo.system.uses.max });
+  } else await ammo.delete();
+
   await message.update({
-    [`flags.${MODULE_ID}.expended`]: { amount: take, ammoUuid: ammo.uuid, by: game.user.id, unit, autoDestroy }
+    [`flags.${MODULE_ID}.expended`]: { amount: take, ammoUuid: ammo.uuid, by: game.user.id, unit, destroyed }
   });
 }
 
-/** Give back the amount taken, to the same ammo item. Strikes and reloads since then are kept. */
+/**
+ * Disposable ammo (chem tanks, projectile rounds) is destroyed when used up, as on a Strike.
+ * Like the system, rounds with rules or with more loaded behind them stay at 0: the damage roll needs them.
+ */
+function isDestroyedWhenEmpty({ ammo, weapon }) {
+  if (ammo.type !== "ammo" || !ammo.system.uses?.autoDestroy) return false;
+  if (tracksUses(ammo)) return true;
+  const loaded = ammo.parentItem ? [...weapon.subitems].filter((i) => i.type === "ammo" && i.quantity > 0) : [];
+  return !ammo.system.rules?.length && loaded.length <= 1;
+}
+
+/** What Undo needs to bring destroyed ammo back as it was before the shot. */
+function spentSource(ammo) {
+  const source = ammo.toObject();
+  if (tracksUses(ammo)) source.system.quantity = 1;
+  return { source, loaded: !!ammo.parentItem };
+}
+
+/** Back into the weapon it was loaded in, or the inventory if it wasn't loaded or the weapon was reloaded since. */
+async function restoreDestroyed(weapon, { source, loaded }) {
+  const data = foundry.utils.deepClone(source);
+  if (loaded && !weapon.ammo) {
+    const subitems = foundry.utils.deepClone(weapon._source.system.subitems ?? []);
+    await weapon.update({ "system.subitems": [...subitems, data] });
+    return;
+  }
+  if (loaded) data.system.equipped = { carryType: "worn", handsHeld: 0 };
+  // Keeping the id keeps it selected as the weapon's ammo. A remaining stack still has that id.
+  const keepId = !weapon.actor.items?.has(data._id);
+  await weapon.actor.createEmbeddedDocuments("Item", [data], { keepId });
+}
+
+/** Give back the amount taken, to the same ammo item, recreated if the shot destroyed it. Strikes and reloads since then are kept. */
 export async function undo(message) {
   const expended = message.flags[MODULE_ID]?.expended;
   if (!expended) return;
+  if (expended.destroyed) {
+    const info = cardInfo(message);
+    if (!info) return;
+    await restoreDestroyed(info.weapon, expended.destroyed);
+    await message.unsetFlag(MODULE_ID, "expended");
+    return;
+  }
   const ammo = await fromUuid(expended.ammoUuid);
   if (!ammo) {
     ui.notifications.warn("The ammo this shot used is gone, so nothing was given back.");
@@ -169,7 +210,6 @@ export async function undo(message) {
   await ammo.update({
     [uses ? "system.uses.value" : "system.quantity"]: refundAmount(ammoRemaining(ammo), max, expended.amount)
   });
-  if (expended.autoDestroy) await ammo.update({ "system.uses.autoDestroy": true });
   await message.unsetFlag(MODULE_ID, "expended");
 }
 

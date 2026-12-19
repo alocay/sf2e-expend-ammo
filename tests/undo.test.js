@@ -15,10 +15,28 @@ test("undo: capped at the battery's max", async () => {
   await expend(m, 6); ammo.system.uses.value = 18;
   await undo(m); assert.equal(ammo.system.uses.value, 20);
 });
-test("undo: an emptied disposable tank is disposable again", async () => {
-  setWorld(); const ammo = makeAmmo({ value: 4, max: 8, baseItem: "chem-tank", autoDestroy: true }), m = makeMessage({ ammo });
+const tank = (o = {}) => makeAmmo({ value: 4, max: 8, baseItem: "chem-tank", autoDestroy: true, ...o });
+
+test("undo: a destroyed tank goes back into the weapon", async () => {
+  setWorld(); const m = makeMessage({ ammo: tank() });
   await expend(m, 4); await undo(m);
-  assert.equal(ammo.system.uses.value, 4); assert.equal(ammo.system.uses.autoDestroy, true);
+  const [restored] = m.item._source.system.subitems;
+  assert.equal(restored._id, "a1"); assert.equal(restored.system.uses.value, 4); assert.equal(restored.system.uses.autoDestroy, true);
+  assert.deepEqual(m.item.actor.created, []); assert.equal(flag(m), undefined);
+});
+test("undo: if the weapon was reloaded, the tank goes to the inventory instead", async () => {
+  setWorld(); const m = makeMessage({ ammo: tank() });
+  await expend(m, 4); m.item.ammo = makeAmmo();
+  await undo(m);
+  assert.deepEqual(m.item._source.system.subitems, []);
+  const [restored] = m.item.actor.created;
+  assert.equal(restored.system.uses.value, 4); assert.equal(restored.system.equipped.carryType, "worn");
+  assert.equal(flag(m), undefined);
+});
+test("undo: ammo that wasn't loaded inside the weapon goes back to the inventory", async () => {
+  setWorld(); const m = makeMessage({ ammo: tank({ loaded: false }) });
+  await expend(m, 4); await undo(m);
+  assert.equal(m.item.actor.created.length, 1); assert.deepEqual(m.item._source.system.subitems, []);
 });
 test("undo: single rounds go back to quantity, uncapped", async () => {
   setWorld(); const ammo = makeAmmo({ value: 1, max: 1, quantity: 5, baseItem: "projectile-ammo" }), m = makeMessage({ ammo });
