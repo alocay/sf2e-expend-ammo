@@ -3,8 +3,9 @@
 // to those cards (players only), with a confirm box to correct the amount, and an Undo.
 
 import {
-  MODULE_ID, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, shortNotice
+  MODULE_ID, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, planSpend, shortNotice, tracksUses
 } from "./ammo-math.js";
+import { openConfirmBox } from "./confirm-box.js";
 import { targetCount } from "./targets.js";
 
 Hooks.once("init", () => {
@@ -84,7 +85,67 @@ function onRenderMessage(message, root) {
     const html = content && cardHtml(message);
     if (!html) return;
     content.insertAdjacentHTML("beforeend", html);
+    content.querySelector("[data-afa-expend]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      onExpendClick(message, event.shiftKey);
+    });
   } catch (err) {
     console.error(`${MODULE_ID} | couldn't add the Expend ammo button`, err);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Spending
+// ---------------------------------------------------------------------------
+
+// Cards with a box open or a write under way. Kept here, not on the button: a re-render replaces the button.
+const busy = new Set();
+
+/** Run one action at a time per card. */
+async function once(message, action) {
+  if (busy.has(message.id)) return;
+  busy.add(message.id);
+  try {
+    await action();
+  } catch (err) {
+    console.error(`${MODULE_ID} | couldn't update the ammo`, err);
+    ui.notifications.error("Couldn't update the ammo. See the console for details.");
+  } finally {
+    busy.delete(message.id);
+  }
+}
+
+/** Shift-click skips the box and spends the suggested amount. */
+export const onExpendClick = (message, skipBox) => once(message, async () => {
+  const info = cardInfo(message);
+  if (!info) return;
+  const suggestion = suggestedCost(info, message);
+  const cost = skipBox ? suggestion.cost : await openConfirmBox({ info, ...suggestion });
+  if (cost !== null) await expend(message, cost);
+});
+
+/**
+ * Spend from the loaded ammo only, and record it on the card. Doesn't use ammo.consume(),
+ * which on an over-spend would refill from a stack of magazines or detach loaded rounds.
+ */
+export async function expend(message, cost) {
+  if (message.flags[MODULE_ID]?.expended) {
+    ui.notifications.warn("Ammo already expended for this shot.");
+    return;
+  }
+  const info = cardInfo(message);
+  if (!info) return;
+  const { ammo, unit } = info;
+  const { take, left } = planSpend(info.remaining, cost);
+  if (take === 0) return;
+
+  const uses = tracksUses(ammo);
+  const autoDestroy = uses && left === 0 && !!ammo.system.uses.autoDestroy;
+  // The system won't write 0 uses to an auto-destroy item (a chem tank): it would stay at 1
+  // and couldn't be reloaded. Undo turns auto-destroy back on.
+  if (autoDestroy) await ammo.update({ "system.uses.autoDestroy": false });
+  await ammo.update({ [uses ? "system.uses.value" : "system.quantity"]: left });
+  await message.update({
+    [`flags.${MODULE_ID}.expended`]: { amount: take, ammoUuid: ammo.uuid, by: game.user.id, unit, autoDestroy }
+  });
 }
