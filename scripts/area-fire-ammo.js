@@ -172,3 +172,47 @@ export async function undo(message) {
   if (expended.autoDestroy) await ammo.update({ "system.uses.autoDestroy": true });
   await message.unsetFlag(MODULE_ID, "expended");
 }
+
+// ---------------------------------------------------------------------------
+// Keep the count on the button current
+// ---------------------------------------------------------------------------
+
+const RECENT = 20;                 // cards further back aren't refreshed (the box recounts anyway)
+const pending = new Set();         // filters collected until the debounced refresh runs
+let flush = null;
+
+/** Re-render recent unspent cards that pass any filter asked for since the last refresh. */
+function rerenderCards(filter) {
+  pending.add(filter);
+  flush ??= foundry.utils.debounce(() => {
+    const filters = [...pending];
+    pending.clear();
+    for (const message of game.messages.contents.slice(-RECENT)) {
+      if (message.flags?.[MODULE_ID]?.expended || !cardInfo(message)) continue;
+      if (filters.some((f) => f(message))) ui.chat?.updateMessage(message);
+    }
+  }, 250);
+  flush();
+}
+
+const isAutoFire = (message) => message.flags[game.system.id].context.type === "auto-fire";
+const refreshAutoFire = () => rerenderCards(isAutoFire);
+
+for (const hook of ["createRegion", "updateRegion", "deleteRegion"]) {
+  Hooks.on(hook, (region) => {
+    const id = region.flags?.[game.system.id]?.messageId;
+    if (id) rerenderCards((message) => message.id === id);
+  });
+}
+
+Hooks.on("updateToken", (_token, changes) => {
+  if (["x", "y", "width", "height", "hidden"].some((key) => key in changes)) refreshAutoFire();
+});
+Hooks.on("createToken", refreshAutoFire);
+Hooks.on("deleteToken", refreshAutoFire);
+// Chat is drawn before the canvas, so the first count needs this. Also covers scene changes.
+Hooks.on("canvasReady", refreshAutoFire);
+
+Hooks.on("targetToken", (user) => {
+  if (user.id === game.user.id) rerenderCards((message) => isAutoFire(message) && message.author?.id === user.id);
+});
