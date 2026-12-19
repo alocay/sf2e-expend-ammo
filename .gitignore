@@ -1,0 +1,14 @@
+# Build output (the release workflow makes these)
+module.zip
+*.zip
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
+
+# Design docs and plans (local only)
+docs/
