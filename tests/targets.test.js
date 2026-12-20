@@ -13,8 +13,8 @@ test("countTargets: empty", () => assert.equal(countTargets([], "me"), 0));
 // targetCount against a stubbed canvas
 const token = (id, inside, o = {}) => ({ id, hidden: false, actor: { type: "npc" }, object: { visible: true }, testInsideRegion: () => inside, ...o });
 const message = { id: "m1", author: { id: "u1" }, speaker: { token: "me" } };
-function world({ regions = [], tokens = [], targets = [], userId = "u1" } = {}) {
-  globalThis.game = { system: { id: "sf2e" }, user: { id: userId, targets: new Set(targets) } };
+function world({ regions = [], tokens = [], targets = [], userId = "u1", countHidden = false } = {}) {
+  globalThis.game = { settings: { get: (_scope, key) => ({ countHidden })[key] }, system: { id: "sf2e" }, user: { id: userId, targets: new Set(targets) } };
   globalThis.canvas = { scene: { regions, tokens } };
 }
 const cone = (o = {}) => ({ flags: { sf2e: { messageId: "m1" } }, ...o });
@@ -41,4 +41,16 @@ test("targetCount: unknown with no cone and no targets, or for another viewer", 
 test("targetCount: no scene doesn't throw", () => {
   world(); globalThis.canvas = { scene: null };
   assert.equal(targetCount(message), null);
+});
+test("countTargets: the setting adds tokens the GM hid, not ones that are merely out of sight", () => {
+  const tokens = [t("hid", { hidden: true, visible: false }), t("unseen", { visible: false }), t("seen"), t("loot", { hidden: true, actorType: "loot" })];
+  assert.equal(countTargets(tokens, null, true), 2);
+  assert.equal(countTargets(tokens, null, false), 1);
+});
+test("targetCount: follows the Count hidden tokens setting", () => {
+  const tokens = [token("a", true), token("b", true, { hidden: true, object: { visible: false } })];
+  for (const [countHidden, expected] of [[false, 1], [true, 2]]) {
+    world({ regions: [cone()], tokens, countHidden });
+    assert.equal(targetCount(message), expected);
+  }
 });

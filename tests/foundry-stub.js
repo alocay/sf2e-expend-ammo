@@ -2,10 +2,17 @@
 export const hooks = {};
 export const warnings = [];
 export const rerendered = [];
+/** Registered settings by key, and the values tests override. */
+export const registered = {};
+const values = {};
+const settings = {
+  register: (_scope, key, data) => { registered[key] = data; },
+  get: (_scope, key) => values[key] ?? { autoFireStyle: "target", perTarget: 2, countHidden: false, flatRate: 10, loadedMinimum: 0 }[key]
+};
 const register = (name, fn) => (hooks[name] ??= []).push(fn);
 globalThis.Hooks = { on: register, once: register };
 globalThis.ui = { notifications: { warn: (m) => warnings.push(m), error: (m) => warnings.push(m) }, chat: { updateMessage: (m) => rerendered.push(m.id) } };
-globalThis.foundry = { utils: { isNewerVersion: () => true, debounce: (fn) => fn, deepClone: structuredClone, escapeHTML: (s) => s } };
+globalThis.foundry = { data: { fields: { NumberField: class { constructor(o) { Object.assign(this, o); } } } }, utils: { isNewerVersion: () => true, debounce: (fn) => fn, deepClone: structuredClone, escapeHTML: (s) => s } };
 globalThis.fromUuid = async (uuid) => docs.get(uuid) ?? null;
 globalThis.fromUuidSync = (uuid) => docs.get(uuid) ?? null;
 const docs = new Map();
@@ -43,8 +50,10 @@ export function makeMessage({ id = "m1", type = "auto-fire", ammo = makeAmmo(), 
   return message;
 }
 
-export function setWorld({ userId = "u1", isGM = false, targets = [], messages = [] } = {}) {
-  globalThis.game = { version: "14.1", system: { id: "sf2e" }, user: { id: userId, isGM, targets: new Set(targets.map((id) => ({ id }))) }, messages: { contents: messages } };
+export function setWorld({ userId = "u1", isGM = false, targets = [], messages = [], rule = {} } = {}) {
+  for (const key of Object.keys(values)) delete values[key];
+  Object.assign(values, rule);
+  globalThis.game = { version: "14.1", settings, system: { id: "sf2e" }, user: { id: userId, isGM, targets: new Set(targets.map((id) => ({ id }))) }, messages: { contents: messages } };
   globalThis.canvas = { scene: { regions: [], tokens: [] } };
   warnings.length = rerendered.length = 0;
 }

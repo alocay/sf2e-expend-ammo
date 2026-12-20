@@ -3,13 +3,16 @@
 // to those cards (players only), with a confirm box to correct the amount, and an Undo.
 
 import {
-  MODULE_ID, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, planSpend, refundAmount,
-  shortNotice, tracksUses
+  DEFAULT_PER_TARGET, MODULE_ID, ammoNotice, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, planSpend,
+  refundAmount, tracksUses
 } from "./ammo-math.js";
 import { openConfirmBox } from "./confirm-box.js";
+import { autoFireRule, onRenderSettings, registerSettings } from "./settings.js";
 import { targetCount } from "./targets.js";
 
 Hooks.once("init", () => {
+  registerSettings(() => refreshAutoFire());
+  Hooks.on("renderSettingsConfig", (_app, form) => onRenderSettings(form));
   // v13+ passes an HTMLElement to renderChatMessageHTML; v12 passes jQuery to renderChatMessage.
   if (foundry.utils.isNewerVersion(game.version, "13")) {
     Hooks.on("renderChatMessageHTML", (message, html) => onRenderMessage(message, html));
@@ -30,6 +33,13 @@ function findWeapon(message) {
   return uuid ? fromUuidSync(uuid) : null;
 }
 
+/** The table's Auto-Fire rule. Loose ammo is never a "full load", so a whole stack is not spent. */
+function ruleFor(ammo) {
+  const rule = autoFireRule();
+  const loose = !!ammo && !ammo.parentItem;
+  return rule.style === "loaded" && loose ? { style: "target", perTarget: DEFAULT_PER_TARGET } : rule;
+}
+
 /** The card's weapon and loaded ammo, or null when the card gets no button. */
 export function cardInfo(message) {
   const kind = message.flags?.[game.system.id]?.context?.type;
@@ -43,6 +53,7 @@ export function cardInfo(message) {
     kind,
     weapon,
     ammo,
+    rule: kind === "auto-fire" ? ruleFor(ammo) : null,
     unit: ammoUnit(ammo),
     remaining: ammoRemaining(ammo),
     // Set by the SF2e Glitching Items module: on a critical failure the gun didn't fire.
@@ -50,12 +61,15 @@ export function cardInfo(message) {
   };
 }
 
-/** Cost and target count to suggest. null means unknown. */
+/** Cost and target count to suggest. A null cost is unknown; null targets means unknown or not used. */
 export function suggestedCost(info, message) {
   if (info.glitched) return { cost: 0, targets: 0 };
   if (info.kind === "area-fire") return { cost: info.weapon.system.expend ?? 1, targets: null };
-  const targets = targetCount(message);
-  return { cost: targets === null ? null : autoFireCost(targets), targets };
+  if (info.rule.style === "flat") return { cost: info.rule.flatRate, targets: null };
+  if (info.rule.style === "loaded") return { cost: info.remaining || null, targets: null };
+  // No one counted (e.g. only hidden tokens in the cone) is shown like an unknown count: no amount on the button.
+  const targets = targetCount(message) || null;
+  return { cost: targets === null ? null : autoFireCost(targets, info.rule.perTarget), targets };
 }
 
 /** Only the author and the GM can write the card's flags. */
@@ -81,7 +95,7 @@ export function cardHtml(message) {
 
   const { cost, targets } = suggestedCost(info, message);
   const label = buttonLabel({ ...info, cost, targets });
-  const notice = shortNotice(info.remaining, cost ?? 1, info.unit);   // unknown cost: still warn when empty
+  const notice = ammoNotice(info, cost ?? 1);   // unknown cost: still warn when empty
   return `<div class="sf2e-afa" ${ROW}><button type="button" data-afa-expend ${MAIN}${usable ? "" : " disabled"}>${label}</button>${
     notice ? `<span class="sf2e-afa-short" ${NOTICE}>${notice}</span>` : ""}</div>`;
 }
@@ -273,6 +287,13 @@ Hooks.on("createToken", refreshAutoFire);
 Hooks.on("deleteToken", refreshAutoFire);
 // Chat is drawn before the canvas, so the first count needs this. Also covers scene changes.
 Hooks.on("canvasReady", refreshAutoFire);
+
+// "All 18 rounds" changes with every Strike and reload. Loaded ammo is stored in the weapon, so this catches both.
+Hooks.on("updateItem", (item) => {
+  if (item.type === "weapon" && item.actor?.type === "character") {
+    rerenderCards((message) => cardInfo(message).rule?.style === "loaded");
+  }
+});
 
 Hooks.on("targetToken", (user) => {
   if (user.id === game.user.id) rerenderCards((message) => isAutoFire(message) && message.author?.id === user.id);
