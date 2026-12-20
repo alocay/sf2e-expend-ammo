@@ -17,7 +17,7 @@ export function registerSettings(onChange) {
     name: "Auto-Fire ammo cost",
     hint: "How the cost of an Auto-Fire is worked out. The rules use ammo per target. Area Fire always costs the weapon's expend.",
     type: String,
-    choices: { target: "Ammo per target", flat: "Flat rate", loaded: "All loaded" }
+    choices: { target: "Ammo per target", flat: "Flat rate", loaded: "Full load" }
   });
   register("perTarget", {
     name: "Ammo per target",
@@ -30,8 +30,8 @@ export function registerSettings(onChange) {
     type: wholeNumber("flatRate")
   });
   register("loadedMinimum", {
-    name: "Minimum ammo for all loaded",
-    hint: "For the All loaded style: warns when less than this is loaded. It never stops the shot. 0 means no minimum.",
+    name: "Minimum for full load",
+    hint: "For the Full load style, which spends everything loaded: warns when less than this is loaded. It never stops the shot. 0 means no minimum.",
     type: wholeNumber("loadedMinimum")
   });
 }

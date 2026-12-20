@@ -45,11 +45,11 @@ Set by the GM for the whole world. They only affect Auto-Fire; Area Fire always 
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Auto-Fire ammo cost** | **Ammo per target**, **Flat rate**, or **All loaded** | Ammo per target |
+| **Auto-Fire ammo cost** | **Ammo per target**, **Flat rate**, or **Full load** (everything loaded in the weapon) | Ammo per target |
 | **Ammo per target** | Cost for each target | 2 |
 | **Flat rate** | Cost of each Auto-Fire, however many targets | 10 |
-| **Minimum ammo for all loaded** | Warns when less than this is loaded. It never stops the shot. 0 means no minimum | 0 |
+| **Minimum for full load** | Warns when less than this is loaded. It never stops the shot. 0 means no minimum | 0 |
 
 Only the chosen style's number is shown. **Reset SF2e Expend Ammo** puts this module's settings back to default without touching other modules.
 
-**All loaded** only spends ammo that's loaded in the weapon. If a weapon draws from a stack in the inventory instead, it costs 2 per target.
+**Full load** only spends ammo that's loaded in the weapon. If a weapon draws from a stack in the inventory instead, it costs 2 per target.

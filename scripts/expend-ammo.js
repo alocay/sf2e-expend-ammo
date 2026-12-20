@@ -33,7 +33,7 @@ function findWeapon(message) {
   return uuid ? fromUuidSync(uuid) : null;
 }
 
-/** The table's Auto-Fire rule. Loose ammo is never "all loaded", so a whole stack is not spent. */
+/** The table's Auto-Fire rule. Loose ammo is never a "full load", so a whole stack is not spent. */
 function ruleFor(ammo) {
   const rule = autoFireRule();
   const loose = !!ammo && !ammo.parentItem;

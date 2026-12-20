@@ -9,7 +9,7 @@ hooks.init.forEach((fn) => fn());
 
 const ID = "sf2e-expend-ammo";
 const flat = { autoFireStyle: "flat", flatRate: 10 };
-const allLoaded = { autoFireStyle: "loaded", loadedMinimum: 10 };
+const fullLoad = { autoFireStyle: "loaded", loadedMinimum: 10 };
 const cost = (m) => suggestedCost(cardInfo(m), m);
 
 test("settings: world scope, defaults follow the rules", () => {
@@ -32,8 +32,8 @@ test("flat rate: same cost with or without targets, and the box asks for the cos
     assert.equal(boxState(cardInfo(m), "7").cost, 7);
   }
 });
-test("all loaded: spends all that's loaded, and Undo gives it back", async () => {
-  setWorld({ rule: allLoaded });
+test("full load: spends all that's loaded, and Undo gives it back", async () => {
+  setWorld({ rule: fullLoad });
   const ammo = makeAmmo({ value: 18 }), m = makeMessage({ ammo });
   assert.match(cardHtml(m), /Expend ammo \(all 18 charges\)/);
   assert.doesNotMatch(cardHtml(m), /⚠/);
@@ -42,41 +42,41 @@ test("all loaded: spends all that's loaded, and Undo gives it back", async () =>
   await undo(m);
   assert.equal(ammo.system.uses.value, 18);
 });
-test("all loaded: under the minimum warns but still spends", async () => {
-  setWorld({ rule: allLoaded });
+test("full load: under the minimum warns but still spends", async () => {
+  setWorld({ rule: fullLoad });
   const ammo = makeAmmo({ value: 3 }), m = makeMessage({ ammo });
   assert.match(cardHtml(m), /all 3 charges.*⚠ only 3 available, needs 10/);
   await onExpendClick(m, true);
   assert.equal(ammo.system.uses.value, 0);
 });
-test("all loaded: empty or nothing loaded shows no amount", () => {
+test("full load: empty or nothing loaded shows no amount", () => {
   setWorld({ rule: { autoFireStyle: "loaded" } });
   for (const ammo of [makeAmmo({ value: 0 }), null]) {
     const html = cardHtml(makeMessage({ ammo }));
     assert.match(html, />Expend ammo</); assert.match(html, /⚠ only 0/);
   }
 });
-test("all loaded: never drains a loose stack; that costs 2 per target", () => {
-  setWorld({ targets: ["a", "b", "c"], rule: allLoaded });
+test("full load: never drains a loose stack; that costs 2 per target", () => {
+  setWorld({ targets: ["a", "b", "c"], rule: fullLoad });
   const m = makeMessage({ ammo: makeAmmo({ value: 1, max: 1, quantity: 200, baseItem: "arrows", loaded: false }) });
   assert.deepEqual(cost(m), { cost: 6, targets: 3 });
 });
 test("Area Fire and glitched shots ignore the style", () => {
   const glitched = { "sf2e-glitching-items": { applied: { result: "criticalFailure" } } };
-  for (const rule of [flat, allLoaded]) {
+  for (const rule of [flat, fullLoad]) {
     setWorld({ rule });
     assert.deepEqual(cost(makeMessage({ type: "area-fire", expend: 4 })), { cost: 4, targets: null });
     const m = makeMessage({ flags: glitched });
     assert.equal(cost(m).cost, 0); assert.match(cardHtml(m), /glitched: didn't fire/);
   }
 });
-test("cards follow a changed setting, and loaded ammo in the all loaded style only", () => {
+test("cards follow a changed setting, and loaded ammo in the full load style only", () => {
   const messages = [makeMessage({ id: "auto" }), makeMessage({ id: "area", type: "area-fire" })];
   const weaponChanged = () => hooks.updateItem.forEach((fn) => fn({ type: "weapon", actor: { type: "character" } }));
   setWorld({ messages });
   registered.flatRate.onChange(); assert.deepEqual(rerendered.splice(0), ["auto"]);
   weaponChanged(); assert.deepEqual(rerendered.splice(0), []);
-  setWorld({ messages, rule: allLoaded });
+  setWorld({ messages, rule: fullLoad });
   weaponChanged(); assert.deepEqual(rerendered.splice(0), ["auto"]);
 });
 
