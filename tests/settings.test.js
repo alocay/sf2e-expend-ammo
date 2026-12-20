@@ -110,3 +110,9 @@ test("settings window: shows the chosen style's number, and resets only these fi
 test("settings window: nothing to find, nothing breaks", () => {
   onRenderSettings({ querySelector: () => null }); onRenderSettings(undefined);
 });
+test("settings window: it's a form, where [0] is its first field, not the window", () => {
+  const w = settingsWindow({ autoFireStyle: "flat", perTarget: 2, countHidden: false, flatRate: 10, loadedMinimum: 0 });
+  w.root[0] = { querySelector: () => null };
+  hooks.renderSettingsConfig.forEach((fn) => fn({}, w.root));
+  assert.deepEqual(shown(w), ["flatRate"]);
+});

@@ -12,7 +12,7 @@ import { targetCount } from "./targets.js";
 
 Hooks.once("init", () => {
   registerSettings(() => refreshAutoFire());
-  Hooks.on("renderSettingsConfig", (_app, html) => onRenderSettings(html?.[0] ?? html));
+  Hooks.on("renderSettingsConfig", (_app, form) => onRenderSettings(form));
   // v13+ passes an HTMLElement to renderChatMessageHTML; v12 passes jQuery to renderChatMessage.
   if (foundry.utils.isNewerVersion(game.version, "13")) {
     Hooks.on("renderChatMessageHTML", (message, html) => onRenderMessage(message, html));
