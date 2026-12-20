@@ -93,19 +93,19 @@ function settingsWindow(current) {
 }
 const shown = (w) => ["perTarget", "countHidden", "flatRate", "loadedMinimum"].filter((k) => w.el(k).group.style.display !== "none");
 
-test("settings window: shows the chosen style's number, and resets only these fields", () => {
+test("settings window: shows the chosen style's number and always the hidden token option, and resets only these fields", () => {
   const w = settingsWindow({ autoFireStyle: "flat", perTarget: 5, countHidden: "on", flatRate: 7, loadedMinimum: 3 });
   Object.assign(w.el("countHidden"), { type: "checkbox", checked: true });
   onRenderSettings(w.root);
-  assert.deepEqual(shown(w), ["flatRate"]);
+  assert.deepEqual(shown(w), ["countHidden", "flatRate"]);
   w.el("autoFireStyle").value = "loaded"; w.el("autoFireStyle").listeners.forEach((fn) => fn());
-  assert.deepEqual(shown(w), ["loadedMinimum"]);
+  assert.deepEqual(shown(w), ["countHidden", "loadedMinimum"]);
   w.reset.click();
   assert.deepEqual(["autoFireStyle", "perTarget", "flatRate", "loadedMinimum"].map((k) => w.el(k).value), ["target", 2, 10, 0]);
   assert.equal(w.el("countHidden").checked, false);
   assert.deepEqual(shown(w), ["perTarget", "countHidden"]);
   onRenderSettings(w.root);
-  assert.equal(w.el("loadedMinimum").group.added, 1, "a second render adds no second button");
+  assert.equal(w.el("countHidden").group.added, 1, "a second render adds no second button");
 });
 test("settings window: nothing to find, nothing breaks", () => {
   onRenderSettings({ querySelector: () => null }); onRenderSettings(undefined);
@@ -114,5 +114,5 @@ test("settings window: it's a form, where [0] is its first field, not the window
   const w = settingsWindow({ autoFireStyle: "flat", perTarget: 2, countHidden: false, flatRate: 10, loadedMinimum: 0 });
   w.root[0] = { querySelector: () => null };
   hooks.renderSettingsConfig.forEach((fn) => fn({}, w.root));
-  assert.deepEqual(shown(w), ["flatRate"]);
+  assert.deepEqual(shown(w), ["countHidden", "flatRate"]);
 });
