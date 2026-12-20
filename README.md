@@ -14,7 +14,7 @@ Adds an **Expend ammo** button to Area Fire and Auto-Fire chat cards in the SF2e
 
 - **Suggested cost:** Auto-Fire costs 2 per target. Area Fire costs the weapon's expend.
 - **Target count:** counts the creatures in the placed cone and updates as tokens move. With no cone, it uses the shooter's targets. Hidden creatures are never counted.
-- **Confirm box:** correct the targets or cost before spending. **Shift-click** the button to skip the box and spend the suggested amount. If the button shows no amount, click normally and enter the targets.
+- **Confirm box:** correct the targets or cost before spending. **Shift-click** the button to skip this confirmation box and spend the suggested amount. If the button shows no amount, click normally and enter the targets.
 - **Low ammo warning:** shows when there isn't enough. You can still spend what's there. Spare magazines aren't touched.
 - **Undo:** gives back what the shot spent, including a chem tank it used up. Ammo spent by later Strikes stays spent.
 - **[SF2e Glitching Items](https://github.com/alocay/sf2e-glitching-items) support (optional):** if the glitch check critically fails, the gun didn't fire, so the suggested cost is 0. Needs that module's **Apply glitch results to cards** setting on.
