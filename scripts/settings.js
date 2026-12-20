@@ -2,10 +2,10 @@
 
 import { DEFAULT_PER_TARGET, MODULE_ID } from "./ammo-math.js";
 
-const DEFAULTS = { autoFireStyle: "target", perTarget: DEFAULT_PER_TARGET, flatRate: 10, loadedMinimum: 0 };
+const DEFAULTS = { autoFireStyle: "target", perTarget: DEFAULT_PER_TARGET, countHidden: false, flatRate: 10, loadedMinimum: 0 };
 
-/** The number each style uses. */
-const FIELD_FOR_STYLE = { target: "perTarget", flat: "flatRate", loaded: "loadedMinimum" };
+/** The settings each style uses. */
+const FIELDS_FOR_STYLE = { target: ["perTarget", "countHidden"], flat: ["flatRate"], loaded: ["loadedMinimum"] };
 
 export function registerSettings(onChange) {
   const register = (key, data) =>
@@ -23,6 +23,11 @@ export function registerSettings(onChange) {
     name: "Ammo per target",
     hint: "For the Ammo per target style. Default: 2.",
     type: wholeNumber("perTarget")
+  });
+  register("countHidden", {
+    name: "Count hidden tokens",
+    hint: "For the Ammo per target style: also count tokens in the cone that the GM has hidden. Players can tell from the number on the button that something hidden is there. Default: off.",
+    type: Boolean
   });
   register("flatRate", {
     name: "Flat rate",
@@ -42,8 +47,10 @@ export function autoFireRule() {
   return { style: get("autoFireStyle"), perTarget: get("perTarget"), flatRate: get("flatRate"), minimum: get("loadedMinimum") };
 }
 
+export const countsHidden = () => game.settings.get(MODULE_ID, "countHidden");
+
 /**
- * Show only the chosen style's number, and add a reset for this module alone (Foundry's own resets every module).
+ * Show only the chosen style's settings, and add a reset for this module alone (Foundry's own resets every module).
  * If Foundry's window changes and this finds nothing, the plain settings still work.
  */
 export function onRenderSettings(root) {
@@ -55,10 +62,12 @@ export function onRenderSettings(root) {
   styleGroup.dataset.expendAmmo = "true";
 
   const showChosen = () => {
-    for (const [name, key] of Object.entries(FIELD_FOR_STYLE)) {
-      const el = group(key);
-      // Not the hidden attribute: the window's search box resets that.
-      if (el) el.style.display = name === style.value ? "" : "none";
+    for (const [name, keys] of Object.entries(FIELDS_FOR_STYLE)) {
+      for (const key of keys) {
+        const el = group(key);
+        // Not the hidden attribute: the window's search box resets that.
+        if (el) el.style.display = name === style.value ? "" : "none";
+      }
     }
   };
   style.addEventListener("change", showChosen);
@@ -73,7 +82,8 @@ export function onRenderSettings(root) {
   root.querySelector("[data-expend-ammo-reset]")?.addEventListener("click", () => {
     for (const [key, value] of Object.entries(DEFAULTS)) {
       const el = input(key);
-      if (el) el.value = value;
+      if (el?.type === "checkbox") el.checked = value;
+      else if (el) el.value = value;
     }
     showChosen();
   });

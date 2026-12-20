@@ -14,7 +14,7 @@ const cost = (m) => suggestedCost(cardInfo(m), m);
 
 test("settings: world scope, defaults follow the rules", () => {
   assert.deepEqual(Object.fromEntries(Object.entries(registered).map(([k, s]) => [k, s.default])),
-    { autoFireStyle: "target", perTarget: 2, flatRate: 10, loadedMinimum: 0 });
+    { autoFireStyle: "target", perTarget: 2, countHidden: false, flatRate: 10, loadedMinimum: 0 });
   for (const s of Object.values(registered)) { assert.equal(s.scope, "world"); assert.equal(s.config, true); }
 });
 test("ammo per target: uses the table's number", () => {
@@ -91,17 +91,19 @@ function settingsWindow(current) {
   const root = { querySelector: (s) => (s === "[data-expend-ammo-reset]" ? reset : els[s] ?? null) };
   return { root, reset, el: (key) => els[`[name="${ID}.${key}"]`] };
 }
-const shown = (w) => ["perTarget", "flatRate", "loadedMinimum"].filter((k) => w.el(k).group.style.display !== "none");
+const shown = (w) => ["perTarget", "countHidden", "flatRate", "loadedMinimum"].filter((k) => w.el(k).group.style.display !== "none");
 
 test("settings window: shows the chosen style's number, and resets only these fields", () => {
-  const w = settingsWindow({ autoFireStyle: "flat", perTarget: 5, flatRate: 7, loadedMinimum: 3 });
+  const w = settingsWindow({ autoFireStyle: "flat", perTarget: 5, countHidden: "on", flatRate: 7, loadedMinimum: 3 });
+  Object.assign(w.el("countHidden"), { type: "checkbox", checked: true });
   onRenderSettings(w.root);
   assert.deepEqual(shown(w), ["flatRate"]);
   w.el("autoFireStyle").value = "loaded"; w.el("autoFireStyle").listeners.forEach((fn) => fn());
   assert.deepEqual(shown(w), ["loadedMinimum"]);
   w.reset.click();
   assert.deepEqual(["autoFireStyle", "perTarget", "flatRate", "loadedMinimum"].map((k) => w.el(k).value), ["target", 2, 10, 0]);
-  assert.deepEqual(shown(w), ["perTarget"]);
+  assert.equal(w.el("countHidden").checked, false);
+  assert.deepEqual(shown(w), ["perTarget", "countHidden"]);
   onRenderSettings(w.root);
   assert.equal(w.el("loadedMinimum").group.added, 1, "a second render adds no second button");
 });

@@ -1,11 +1,13 @@
-// How many creatures an Auto-Fire hits, as seen by this client. Hidden creatures are never counted.
+// How many creatures an Auto-Fire hits, as seen by this client. Hidden tokens only count if the GM's setting says so.
+
+import { countsHidden } from "./settings.js";
 
 const CREATURES = ["character", "npc", "familiar"];
 
-/** Creatures this client can see, without the shooter. */
-export function countTargets(tokens, shooterTokenId) {
+/** Creatures this client can see, without the shooter. countHidden adds the ones the GM has hidden. */
+export function countTargets(tokens, shooterTokenId, countHidden = false) {
   return tokens.filter(
-    (t) => t.id !== shooterTokenId && t.hidden === false && t.visible === true && CREATURES.includes(t.actorType)
+    (t) => t.id !== shooterTokenId && (t.hidden ? countHidden : t.visible) && CREATURES.includes(t.actorType)
   ).length;
 }
 
@@ -24,7 +26,7 @@ export function coneTargetCount(message) {
     hidden: t.hidden,
     visible: t.object?.visible ?? false
   }));
-  return countTargets(inside, message.speaker?.token ?? null);
+  return countTargets(inside, message.speaker?.token ?? null, countsHidden());
 }
 
 /** The cone's count, else the shooter's own targets, else null (unknown). */

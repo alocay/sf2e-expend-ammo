@@ -2,6 +2,7 @@
 
 ## 0.2.0
 - New settings for tables with their own Auto-Fire rule: **Ammo per target** (default, 2), **Flat rate**, or **Full load** (everything in the weapon) with an optional minimum that only warns.
+- New setting to count hidden tokens in the cone (off by default).
 - A reset button for this module's settings alone.
 
 ## 0.1.0

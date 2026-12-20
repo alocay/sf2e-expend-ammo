@@ -7,7 +7,7 @@ export const registered = {};
 const values = {};
 const settings = {
   register: (_scope, key, data) => { registered[key] = data; },
-  get: (_scope, key) => values[key] ?? { autoFireStyle: "target", perTarget: 2, flatRate: 10, loadedMinimum: 0 }[key]
+  get: (_scope, key) => values[key] ?? { autoFireStyle: "target", perTarget: 2, countHidden: false, flatRate: 10, loadedMinimum: 0 }[key]
 };
 const register = (name, fn) => (hooks[name] ??= []).push(fn);
 globalThis.Hooks = { on: register, once: register };

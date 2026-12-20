@@ -13,7 +13,7 @@ Adds an **Expend ammo** button to Area Fire and Auto-Fire chat cards in the SF2e
 ## Features
 
 - **Suggested cost:** Auto-Fire costs 2 per target (see [Settings](#settings) for other rules). Area Fire costs the weapon's expend.
-- **Target count:** counts the creatures in the placed cone and updates as tokens move. With no cone, it uses the shooter's targets. Hidden creatures are never counted.
+- **Target count:** counts the creatures in the placed cone and updates as tokens move. With no cone, it uses the shooter's targets. Hidden tokens aren't counted unless the GM turns that on.
 - **Confirm box:** correct the targets or cost before spending. **Shift-click** the button to skip this confirmation box and spend the suggested amount. If the button shows no amount, click normally and enter the targets.
 - **Low ammo warning:** shows when there isn't enough. You can still spend what's there. Spare magazines aren't touched.
 - **Undo:** gives back what the shot spent, including a chem tank it used up. Ammo spent by later Strikes stays spent.
@@ -47,9 +47,10 @@ Set by the GM for the whole world. They only affect Auto-Fire; Area Fire always 
 | --- | --- | --- |
 | **Auto-Fire ammo cost** | **Ammo per target**, **Flat rate**, or **Full load** (everything loaded in the weapon) | Ammo per target |
 | **Ammo per target** | Cost for each target | 2 |
+| **Count hidden tokens** | With **Ammo per target**: also count tokens in the cone that the GM has hidden. Players can tell from the number that something hidden is there | Off |
 | **Flat rate** | Cost of each Auto-Fire, however many targets | 10 |
 | **Minimum for full load** | Warns when less than this is loaded. It never stops the shot. 0 means no minimum | 0 |
 
-Only the chosen style's number is shown. **Reset SF2e Expend Ammo** puts this module's settings back to default without touching other modules.
+Only the chosen style's settings are shown. **Reset SF2e Expend Ammo** puts this module's settings back to default without touching other modules.
 
 **Full load** only spends ammo that's loaded in the weapon. If a weapon draws from a stack in the inventory instead, it costs 2 per target.
