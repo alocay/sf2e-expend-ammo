@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeAmmo, makeMessage, setWorld } from "./foundry-stub.js";
-const { cardInfo, suggestedCost, canUse, cardHtml } = await import("../scripts/area-fire-ammo.js");
+const { cardInfo, suggestedCost, canUse, cardHtml } = await import("../scripts/expend-ammo.js");
 
-const expended = { "sf2e-area-fire-ammo": { expended: { amount: 6, ammoUuid: "Ammo.1", by: "u1", unit: "charges" } } };
+const expended = { "sf2e-expend-ammo": { expended: { amount: 6, ammoUuid: "Ammo.1", by: "u1", unit: "charges" } } };
 const crit = { "sf2e-glitching-items": { applied: { result: "criticalFailure" } } };
 
 test("cardInfo: player Area Fire and Auto-Fire cards only", () => {

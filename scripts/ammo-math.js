@@ -1,6 +1,6 @@
 // Costs, labels and spend/refund math. No Foundry globals.
 
-export const MODULE_ID = "sf2e-area-fire-ammo";
+export const MODULE_ID = "sf2e-expend-ammo";
 
 /** Auto-Fire expends 2 per target, whatever the weapon's own expend is. */
 export const autoFireCost = (targets) => targets * 2;

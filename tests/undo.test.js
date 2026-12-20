@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeAmmo, makeMessage, setWorld, warnings, removeDoc } from "./foundry-stub.js";
-const { expend, undo } = await import("../scripts/area-fire-ammo.js");
-const flag = (m) => m.flags["sf2e-area-fire-ammo"]?.expended;
+const { expend, undo } = await import("../scripts/expend-ammo.js");
+const flag = (m) => m.flags["sf2e-expend-ammo"]?.expended;
 
 test("undo: gives back the amount, keeping later Strikes", async () => {
   setWorld(); const ammo = makeAmmo(), m = makeMessage({ ammo });

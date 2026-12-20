@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeAmmo, makeMessage, setWorld, warnings } from "./foundry-stub.js";
-const { expend, onExpendClick } = await import("../scripts/area-fire-ammo.js");
+const { expend, onExpendClick } = await import("../scripts/expend-ammo.js");
 const { boxState } = await import("../scripts/confirm-box.js");
-const flag = (m) => m.flags["sf2e-area-fire-ammo"]?.expended;
+const flag = (m) => m.flags["sf2e-expend-ammo"]?.expended;
 
 test("boxState: live line and short notice", () => {
   assert.deepEqual(boxState({ kind: "auto-fire", remaining: 20, unit: "rounds" }, "6"), { cost: 12, line: "12 rounds → 8 left", notice: null });

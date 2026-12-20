@@ -1,6 +1,6 @@
 {
-  "id": "sf2e-area-fire-ammo",
-  "title": "SF2e Area Fire Ammo",
+  "id": "sf2e-expend-ammo",
+  "title": "SF2e Expend Ammo",
   "description": "<p>Adds an Expend ammo button to player Area Fire and Auto-Fire cards. Auto-Fire suggests its cost from the targets in the placed cone, and the amount can be corrected before spending or undone afterwards.</p>",
   "version": "0.1.0",
   "compatibility": {
@@ -22,13 +22,13 @@
     ]
   },
   "esmodules": [
-    "scripts/area-fire-ammo.js"
+    "scripts/expend-ammo.js"
   ],
-  "url": "https://github.com/alocay/sf2e-area-fire-ammo",
-  "manifest": "https://github.com/alocay/sf2e-area-fire-ammo/releases/latest/download/module.json",
-  "download": "https://github.com/alocay/sf2e-area-fire-ammo/releases/download/v0.1.0/module.zip",
-  "bugs": "https://github.com/alocay/sf2e-area-fire-ammo/issues",
-  "readme": "https://github.com/alocay/sf2e-area-fire-ammo/blob/main/README.md",
-  "changelog": "https://github.com/alocay/sf2e-area-fire-ammo/blob/main/CHANGELOG.md",
+  "url": "https://github.com/alocay/sf2e-expend-ammo",
+  "manifest": "https://github.com/alocay/sf2e-expend-ammo/releases/latest/download/module.json",
+  "download": "https://github.com/alocay/sf2e-expend-ammo/releases/download/v0.1.0/module.zip",
+  "bugs": "https://github.com/alocay/sf2e-expend-ammo/issues",
+  "readme": "https://github.com/alocay/sf2e-expend-ammo/blob/main/README.md",
+  "changelog": "https://github.com/alocay/sf2e-expend-ammo/blob/main/CHANGELOG.md",
   "license": "LICENSE"
 }

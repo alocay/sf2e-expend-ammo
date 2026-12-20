@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hooks, makeMessage, setWorld, rerendered } from "./foundry-stub.js";
-await import("../scripts/area-fire-ammo.js");
+await import("../scripts/expend-ammo.js");
 const fire = (name, ...args) => (hooks[name] ?? []).forEach((fn) => fn(...args));
-const done = { "sf2e-area-fire-ammo": { expended: { amount: 2, unit: "rounds" } } };
+const done = { "sf2e-expend-ammo": { expended: { amount: 2, unit: "rounds" } } };
 const seen = () => rerendered.splice(0);
 
 test("a cone re-renders its own card only", () => {

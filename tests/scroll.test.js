@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hooks, makeMessage, setWorld } from "./foundry-stub.js";
-await import("../scripts/area-fire-ammo.js");
+await import("../scripts/expend-ammo.js");
 setWorld();
 hooks.init.forEach((fn) => fn());
 
