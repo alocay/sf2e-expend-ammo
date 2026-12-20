@@ -44,4 +44,4 @@ In Foundry: **Add-on Modules → Install Module**, and paste this manifest URL:
 https://github.com/alocay/sf2e-area-fire-ammo/releases/latest/download/module.json
 ```
 
-Works with Foundry v12–v14.
+Works with Foundry v13–v14.

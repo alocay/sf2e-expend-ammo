@@ -1,4 +1,4 @@
-// SF2e Area Fire Ammo — Foundry VTT v12–v14, SF2e
+// SF2e Area Fire Ammo — Foundry VTT v13–v14, SF2e
 // The system doesn't spend ammo for Area Fire or Auto-Fire. This adds an "Expend ammo" button
 // to those cards (players only), with a confirm box to correct the amount, and an Undo.
 

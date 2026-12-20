@@ -4,7 +4,7 @@
   "description": "<p>Adds an Expend ammo button to player Area Fire and Auto-Fire cards. Auto-Fire suggests its cost from the targets in the placed cone, and the amount can be corrected before spending or undone afterwards.</p>",
   "version": "0.1.0",
   "compatibility": {
-    "minimum": "12",
+    "minimum": "13",
     "verified": "14"
   },
   "authors": [
