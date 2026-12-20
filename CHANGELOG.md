@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+- New settings for tables with their own Auto-Fire rule: **Ammo per target** (default, 2), **Flat rate**, or **Entire magazine** with an optional minimum that only warns.
+- A reset button for this module's settings alone.
+
 ## 0.1.0
 - First version. An **Expend ammo** button on player Area Fire and Auto-Fire cards.
 - Auto-Fire suggests 2 per target in the placed cone. Area Fire suggests the weapon's expend.
