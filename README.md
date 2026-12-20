@@ -2,6 +2,14 @@
 
 Adds an **Expend ammo** button to Area Fire and Auto-Fire chat cards in the SF2e system for Foundry VTT. The system spends ammo for Strikes, but not for these.
 
+| 1. Place the cone | 2. Click the button |
+| --- | --- |
+| <img src="images/cone.png" width="380" alt="A 15-foot cone over three enemies"> | <img src="images/button.png" width="280" alt="An Auto-Fire card with the button Expend ammo (6 rounds for 3 targets)"> |
+
+| 3. Confirm | 4. Undo if needed |
+| --- | --- |
+| <img src="images/confirm.png" width="300" alt="The confirm box: 3 targets, 6 rounds, 12 left"> | <img src="images/undo.png" width="280" alt="The same card after spending: Expended 6 rounds, with an Undo button"> |
+
 ## Features
 
 - **Suggested cost:** Auto-Fire costs 2 per target. Area Fire costs the weapon's expend.
@@ -10,6 +18,10 @@ Adds an **Expend ammo** button to Area Fire and Auto-Fire chat cards in the SF2e
 - **Low ammo warning:** shows when there isn't enough. You can still spend what's there. Spare magazines aren't touched.
 - **Undo:** gives back what the shot spent, including a chem tank it used up. Ammo spent by later Strikes stays spent.
 - **[SF2e Glitching Items](https://github.com/alocay/sf2e-glitching-items) support (optional):** if the glitch check critically fails, the gun didn't fire, so the suggested cost is 0. Needs that module's **Apply glitch results to cards** setting on.
+
+| No cone: counts your targets | Not enough ammo |
+| --- | --- |
+| <img src="images/targets.png" width="320" alt="Three targeted enemies and no cone"> | <img src="images/low_ammo.png" width="280" alt="The button with the warning: only 3 available"> |
 
 ## Good to know
 
