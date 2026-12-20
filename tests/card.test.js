@@ -42,7 +42,7 @@ test("cardHtml: label and short-ammo notice", () => {
   setWorld({ targets: ["a", "b", "c"] });
   const html = cardHtml(makeMessage({ ammo: makeAmmo({ value: 4 }) }));
   assert.match(html, /Expend ammo \(6 charges for 3 targets\)/);
-  assert.match(html, /⚠ only 4 loaded/);
+  assert.match(html, /⚠ only 4 available/);
 });
 test("cardHtml: nothing loaded warns even when the count is unknown", () => {
   setWorld();

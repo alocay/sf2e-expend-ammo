@@ -34,5 +34,6 @@ test("buttonLabel: exact copy", () => {
   assert.equal(buttonLabel({ kind: "area-fire", cost: 2, targets: null, unit: "rounds", glitched: true }), "Expend ammo (glitched: didn't fire)");
 });
 test("shortNotice: only when short", () => {
-  assert.equal(shortNotice(8, 12), "⚠ only 8 loaded"); assert.equal(shortNotice(20, 12), null);
+  assert.equal(shortNotice(8, 12, "rounds"), "⚠ only 8 loaded"); assert.equal(shortNotice(20, 12, "rounds"), null);
+  assert.equal(shortNotice(8, 12, "charges"), "⚠ only 8 available");
 });

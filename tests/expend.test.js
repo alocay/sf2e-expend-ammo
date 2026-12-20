@@ -7,7 +7,7 @@ const flag = (m) => m.flags["sf2e-area-fire-ammo"]?.expended;
 
 test("boxState: live line and short notice", () => {
   assert.deepEqual(boxState({ kind: "auto-fire", remaining: 20, unit: "rounds" }, "6"), { cost: 12, line: "12 rounds → 8 left", notice: null });
-  assert.deepEqual(boxState({ kind: "area-fire", remaining: 1, unit: "charges" }, "2"), { cost: 2, line: "2 charges → 0 left", notice: "⚠ only 1 loaded" });
+  assert.deepEqual(boxState({ kind: "area-fire", remaining: 1, unit: "charges" }, "2"), { cost: 2, line: "2 charges → 0 left", notice: "⚠ only 1 available" });
   assert.equal(boxState({ kind: "auto-fire", remaining: 20, unit: "rounds" }, "abc").cost, 0);
 });
 test("expend: takes from the loaded battery and records it", async () => {

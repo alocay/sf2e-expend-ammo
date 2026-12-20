@@ -9,7 +9,7 @@ A Foundry VTT module for the SF2e system. The system doesn't spend ammo for Area
 | Auto-Fire, cone placed (or targets selected) | `Expend ammo (12 rounds for 6 targets)` |
 | Auto-Fire, no cone and no targets | `Expend ammo` |
 | Area Fire | `Expend ammo (2 rounds)` |
-| Not enough loaded | adds `⚠ only 8 loaded`; you can still click it |
+| Not enough loaded | adds `⚠ only 8 loaded` (batteries: `available`); you can still click it |
 | After spending | `Expended 12 rounds` and **Undo** |
 
 - Auto-Fire costs 2 per target. Area Fire costs the weapon's expend.

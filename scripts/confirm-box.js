@@ -1,6 +1,6 @@
 // The confirm box: shows what's loaded and lets the target count (or cost) be corrected.
 
-import { amountText, autoFireCost, parseCount, planSpend, shortNotice } from "./ammo-math.js";
+import { amountText, autoFireCost, loadedWord, parseCount, planSpend, shortNotice } from "./ammo-math.js";
 
 /** What the box shows for the typed number: targets for Auto-Fire, cost for Area Fire. */
 export function boxState({ kind, remaining, unit }, text) {
@@ -9,7 +9,7 @@ export function boxState({ kind, remaining, unit }, text) {
   return {
     cost,
     line: `${amountText(cost, unit)} → ${planSpend(remaining, cost).left} left`,
-    notice: shortNotice(remaining, cost)
+    notice: shortNotice(remaining, cost, unit)
   };
 }
 
@@ -17,7 +17,7 @@ export function boxState({ kind, remaining, unit }, text) {
 export async function openConfirmBox({ info, cost, targets }) {
   const esc = foundry.utils.escapeHTML;
   const auto = info.kind === "auto-fire";
-  const loaded = info.ammo ? `${esc(info.ammo.name)}: ${amountText(info.remaining, info.unit)} loaded` : "No ammo loaded";
+  const loaded = info.ammo ? `${esc(info.ammo.name)}: ${amountText(info.remaining, info.unit)} ${loadedWord(info.unit)}` : "No ammo loaded";
   const content = `<div class="sf2e-afa-box">
     <p><strong>${esc(info.weapon.name)}</strong><br>${loaded}${auto ? "<br>2 per target" : ""}</p>
     <div class="form-group">

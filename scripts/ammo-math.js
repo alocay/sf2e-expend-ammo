@@ -46,4 +46,7 @@ export function buttonLabel({ kind, cost, targets, unit, glitched }) {
   return kind === "auto-fire" ? `Expend ammo (${amount} for ${plural(targets, "target")})` : `Expend ammo (${amount})`;
 }
 
-export const shortNotice = (remaining, cost) => (remaining < cost ? `⚠ only ${remaining} loaded` : null);
+/** Rounds are loaded; a battery's charges are available. */
+export const loadedWord = (unit) => (unit === "charges" ? "available" : "loaded");
+
+export const shortNotice = (remaining, cost, unit) => (remaining < cost ? `⚠ only ${remaining} ${loadedWord(unit)}` : null);

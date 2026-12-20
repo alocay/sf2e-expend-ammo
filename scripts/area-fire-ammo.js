@@ -61,6 +61,12 @@ export function suggestedCost(info, message) {
 /** Only the author and the GM can write the card's flags. */
 export const canUse = (message) => game.user.isGM || message.author?.id === game.user.id;
 
+// Full width like the system's buttons above. Undo shares the row; the short-ammo notice wraps below.
+const ROW = `style="display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.25rem"`;
+const MAIN = `style="flex:1;min-width:0"`;
+const UNDO = `style="flex:0 0 auto;width:auto"`;
+const NOTICE = `style="flex:0 0 100%;text-align:center"`;
+
 /** The module's part of the card, or null. */
 export function cardHtml(message) {
   const info = cardInfo(message);
@@ -69,15 +75,29 @@ export function cardHtml(message) {
 
   const expended = message.flags[MODULE_ID]?.expended;
   if (expended) {
-    const undoButton = usable ? `<button type="button" data-afa-undo>Undo</button>` : "";
-    return `<div class="sf2e-afa"><button type="button" disabled>Expended ${amountText(expended.amount, expended.unit)}</button>${undoButton}</div>`;
+    const undoButton = usable ? `<button type="button" data-afa-undo ${UNDO}>Undo</button>` : "";
+    return `<div class="sf2e-afa" ${ROW}><button type="button" ${MAIN} disabled>Expended ${amountText(expended.amount, expended.unit)}</button>${undoButton}</div>`;
   }
 
   const { cost, targets } = suggestedCost(info, message);
   const label = buttonLabel({ ...info, cost, targets });
-  const notice = shortNotice(info.remaining, cost ?? 1);   // unknown cost: still warn when empty
-  return `<div class="sf2e-afa"><button type="button" data-afa-expend${usable ? "" : " disabled"}>${label}</button>${
-    notice ? `<span class="sf2e-afa-short">${notice}</span>` : ""}</div>`;
+  const notice = shortNotice(info.remaining, cost ?? 1, info.unit);   // unknown cost: still warn when empty
+  return `<div class="sf2e-afa" ${ROW}><button type="button" data-afa-expend ${MAIN}${usable ? "" : " disabled"}>${label}</button>${
+    notice ? `<span class="sf2e-afa-short" ${NOTICE}>${notice}</span>` : ""}</div>`;
+}
+
+/**
+ * Foundry only scrolls for new messages, so a re-rendered card that grew can end up cut off.
+ * Follow it only if this client's chat was already at the bottom: anyone scrolled up stays put.
+ */
+function keepAtBottom(root) {
+  // The first size report comes once the card is in the log.
+  const observer = new ResizeObserver(() => {
+    observer.disconnect();
+    const log = [ui.chat, ui.chat?.popout].find((l) => l?.element?.contains?.(root));
+    if (log?.isAtBottom) log.scrollBottom();
+  });
+  observer.observe(root);
 }
 
 function onRenderMessage(message, root) {
@@ -86,6 +106,7 @@ function onRenderMessage(message, root) {
     const html = content && cardHtml(message);
     if (!html) return;
     content.insertAdjacentHTML("beforeend", html);
+    keepAtBottom(root);
     content.querySelector("[data-afa-expend]")?.addEventListener("click", (event) => {
       event.preventDefault();
       onExpendClick(message, event.shiftKey);
