@@ -51,6 +51,10 @@ Set by the GM for the whole world. They only affect Auto-Fire; Area Fire always 
 | **Minimum for full load** | Warns when less than this is loaded. It never stops the shot. 0 means no minimum | 0 |
 | **Count hidden tokens** | With **Ammo per target**: also count tokens in the cone that the GM has hidden. Players can tell from the number that something hidden is there | Off |
 
-Only the chosen style's settings are shown. **Reset SF2e Expend Ammo** puts this module's settings back to default without touching other modules.
+| Flat rate | Full load, under the minimum |
+| --- | --- |
+| <img src="images/flat_rate.png" width="280" alt="The button: Expend ammo (10 rounds)"> | <img src="images/full_load.png" width="280" alt="The button: Expend ammo (all 3 charges), with the warning: only 3 available, needs 5"> |
+
+The settings window only shows the number for the chosen style. **Count hidden tokens** always shows. **Reset SF2e Expend Ammo** puts this module's settings back to default without touching other modules.
 
 **Full load** only spends ammo that's loaded in the weapon. If a weapon draws from a stack in the inventory instead, it costs 2 per target.
