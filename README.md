@@ -19,7 +19,7 @@ Adds an **Expend ammo** button to Area Fire and Auto-Fire chat cards in the SF2e
 - **Undo:** gives back what the shot spent, including a chem tank it used up. Ammo spent by later Strikes stays spent.
 - **[SF2e Glitching Items](https://github.com/alocay/sf2e-glitching-items) support (optional):** if the glitch check critically fails, the gun didn't fire, so the suggested cost is 0. Needs that module's **Apply glitch results to cards** setting on.
 
-| No cone: counts your targets | Not enough ammo |
+| No cone: counts your targets | Not enough ammo notice |
 | --- | --- |
 | <img src="images/targets.png" width="320" alt="Three targeted enemies and no cone"> | <img src="images/low_ammo.png" width="280" alt="The button with the warning: only 3 available"> |
 
