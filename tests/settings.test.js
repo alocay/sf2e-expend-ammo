@@ -116,3 +116,11 @@ test("settings window: it's a form, where [0] is its first field, not the window
   hooks.renderSettingsConfig.forEach((fn) => fn({}, w.root));
   assert.deepEqual(shown(w), ["flatRate"]);
 });
+test("a cone with no one counted in it shows no amount, like no cone", async () => {
+  setWorld();
+  const m = makeMessage();
+  canvas.scene.regions = [{ flags: { sf2e: { messageId: m.id } } }];
+  assert.deepEqual(cost(m), { cost: null, targets: null });
+  assert.match(cardHtml(m), />Expend ammo</);
+  assert.doesNotMatch(cardHtml(m), /0 targets/);
+});

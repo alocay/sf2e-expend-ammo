@@ -67,7 +67,8 @@ export function suggestedCost(info, message) {
   if (info.kind === "area-fire") return { cost: info.weapon.system.expend ?? 1, targets: null };
   if (info.rule.style === "flat") return { cost: info.rule.flatRate, targets: null };
   if (info.rule.style === "loaded") return { cost: info.remaining || null, targets: null };
-  const targets = targetCount(message);
+  // No one counted (e.g. only hidden tokens in the cone) is shown like an unknown count: no amount on the button.
+  const targets = targetCount(message) || null;
   return { cost: targets === null ? null : autoFireCost(targets, info.rule.perTarget), targets };
 }
 
