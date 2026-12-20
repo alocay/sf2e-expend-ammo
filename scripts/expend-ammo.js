@@ -33,11 +33,11 @@ function findWeapon(message) {
   return uuid ? fromUuidSync(uuid) : null;
 }
 
-/** The table's Auto-Fire rule. Loose ammo has no magazine to empty, so it never costs the whole stack. */
+/** The table's Auto-Fire rule. Loose ammo is never "all loaded", so a whole stack is not spent. */
 function ruleFor(ammo) {
   const rule = autoFireRule();
   const loose = !!ammo && !ammo.parentItem;
-  return rule.style === "magazine" && loose ? { style: "target", perTarget: DEFAULT_PER_TARGET } : rule;
+  return rule.style === "loaded" && loose ? { style: "target", perTarget: DEFAULT_PER_TARGET } : rule;
 }
 
 /** The card's weapon and loaded ammo, or null when the card gets no button. */
@@ -66,7 +66,7 @@ export function suggestedCost(info, message) {
   if (info.glitched) return { cost: 0, targets: 0 };
   if (info.kind === "area-fire") return { cost: info.weapon.system.expend ?? 1, targets: null };
   if (info.rule.style === "flat") return { cost: info.rule.flatRate, targets: null };
-  if (info.rule.style === "magazine") return { cost: info.remaining || null, targets: null };
+  if (info.rule.style === "loaded") return { cost: info.remaining || null, targets: null };
   const targets = targetCount(message);
   return { cost: targets === null ? null : autoFireCost(targets, info.rule.perTarget), targets };
 }
@@ -290,7 +290,7 @@ Hooks.on("canvasReady", refreshAutoFire);
 // "All 18 rounds" changes with every Strike and reload. Loaded ammo is stored in the weapon, so this catches both.
 Hooks.on("updateItem", (item) => {
   if (item.type === "weapon" && item.actor?.type === "character") {
-    rerenderCards((message) => cardInfo(message).rule?.style === "magazine");
+    rerenderCards((message) => cardInfo(message).rule?.style === "loaded");
   }
 });
 

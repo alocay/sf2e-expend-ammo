@@ -21,7 +21,7 @@ export function boxState(info, text) {
 export async function openConfirmBox({ info, cost, targets }) {
   const esc = foundry.utils.escapeHTML;
   const byTarget = asksTargets(info);
-  const how = { target: `${info.rule?.perTarget} per target`, flat: "Flat rate", magazine: "Entire magazine" }[info.rule?.style];
+  const how = { target: `${info.rule?.perTarget} per target`, flat: "Flat rate", loaded: "All loaded" }[info.rule?.style];
   const loaded = info.ammo ? `${esc(info.ammo.name)}: ${amountText(info.remaining, info.unit)} ${loadedWord(info.unit)}` : "No ammo loaded";
   const content = `<div class="sf2e-afa-box">
     <p><strong>${esc(info.weapon.name)}</strong><br>${loaded}${how ? `<br>${how}` : ""}</p>

@@ -2,10 +2,10 @@
 
 import { DEFAULT_PER_TARGET, MODULE_ID } from "./ammo-math.js";
 
-const DEFAULTS = { autoFireStyle: "target", perTarget: DEFAULT_PER_TARGET, flatRate: 10, magazineMinimum: 0 };
+const DEFAULTS = { autoFireStyle: "target", perTarget: DEFAULT_PER_TARGET, flatRate: 10, loadedMinimum: 0 };
 
 /** The number each style uses. */
-const FIELD_FOR_STYLE = { target: "perTarget", flat: "flatRate", magazine: "magazineMinimum" };
+const FIELD_FOR_STYLE = { target: "perTarget", flat: "flatRate", loaded: "loadedMinimum" };
 
 export function registerSettings(onChange) {
   const register = (key, data) =>
@@ -17,7 +17,7 @@ export function registerSettings(onChange) {
     name: "Auto-Fire ammo cost",
     hint: "How the cost of an Auto-Fire is worked out. The rules use ammo per target. Area Fire always costs the weapon's expend.",
     type: String,
-    choices: { target: "Ammo per target", flat: "Flat rate", magazine: "Entire magazine" }
+    choices: { target: "Ammo per target", flat: "Flat rate", loaded: "All loaded" }
   });
   register("perTarget", {
     name: "Ammo per target",
@@ -29,17 +29,17 @@ export function registerSettings(onChange) {
     hint: "For the Flat rate style: what each Auto-Fire costs, however many targets. Default: 10.",
     type: wholeNumber("flatRate")
   });
-  register("magazineMinimum", {
-    name: "Minimum ammo for entire magazine",
-    hint: "For the Entire magazine style (also batteries and tanks): warns when less than this is loaded. It never stops the shot. 0 means no minimum.",
-    type: wholeNumber("magazineMinimum")
+  register("loadedMinimum", {
+    name: "Minimum ammo for all loaded",
+    hint: "For the All loaded style: warns when less than this is loaded. It never stops the shot. 0 means no minimum.",
+    type: wholeNumber("loadedMinimum")
   });
 }
 
 /** How this table works out the cost of an Auto-Fire. */
 export function autoFireRule() {
   const get = (key) => game.settings.get(MODULE_ID, key);
-  return { style: get("autoFireStyle"), perTarget: get("perTarget"), flatRate: get("flatRate"), minimum: get("magazineMinimum") };
+  return { style: get("autoFireStyle"), perTarget: get("perTarget"), flatRate: get("flatRate"), minimum: get("loadedMinimum") };
 }
 
 /**
@@ -64,7 +64,7 @@ export function onRenderSettings(root) {
   style.addEventListener("change", showChosen);
   showChosen();
 
-  const last = group("magazineMinimum") ?? styleGroup;
+  const last = group("loadedMinimum") ?? styleGroup;
   last.insertAdjacentHTML("afterend", `<div class="form-group">
     <label>Reset to default</label>
     <div class="form-fields"><button type="button" data-expend-ammo-reset>Reset SF2e Expend Ammo</button></div>

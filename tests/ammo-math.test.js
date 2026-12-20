@@ -37,14 +37,14 @@ test("shortNotice: only when short", () => {
   assert.equal(shortNotice(8, 12, "rounds"), "⚠ only 8 loaded"); assert.equal(shortNotice(20, 12, "rounds"), null);
   assert.equal(shortNotice(8, 12, "charges"), "⚠ only 8 available");
 });
-test("buttonLabel: flat rate has no targets, a magazine says all", () => {
+test("buttonLabel: flat rate has no targets, all loaded says all", () => {
   const base = { unit: "rounds", glitched: false, targets: null };
   assert.equal(buttonLabel({ ...base, cost: 10, rule: { style: "flat" } }), "Expend ammo (10 rounds)");
-  assert.equal(buttonLabel({ ...base, cost: 18, rule: { style: "magazine" } }), "Expend ammo (all 18 rounds)");
-  assert.equal(buttonLabel({ ...base, cost: null, rule: { style: "magazine" } }), "Expend ammo");
+  assert.equal(buttonLabel({ ...base, cost: 18, rule: { style: "loaded" } }), "Expend ammo (all 18 rounds)");
+  assert.equal(buttonLabel({ ...base, cost: null, rule: { style: "loaded" } }), "Expend ammo");
 });
-test("ammoNotice: a magazine warns when empty or under the minimum", () => {
-  const notice = (remaining, minimum, unit = "rounds", cost = remaining) => ammoNotice({ remaining, unit, rule: { style: "magazine", minimum } }, cost);
+test("ammoNotice: all loaded warns when empty or under the minimum", () => {
+  const notice = (remaining, minimum, unit = "rounds", cost = remaining) => ammoNotice({ remaining, unit, rule: { style: "loaded", minimum } }, cost);
   assert.equal(notice(3, 10), "⚠ only 3 loaded, needs 10");
   assert.equal(notice(3, 10, "charges"), "⚠ only 3 available, needs 10");
   assert.equal(notice(10, 10), null);

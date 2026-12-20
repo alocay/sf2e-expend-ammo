@@ -46,7 +46,7 @@ export function buttonLabel({ cost, targets, unit, glitched, rule }) {
   if (glitched) return "Expend ammo (glitched: didn't fire)";
   if (cost === null) return "Expend ammo";
   const amount = amountText(cost, unit);
-  if (rule?.style === "magazine") return `Expend ammo (all ${amount})`;
+  if (rule?.style === "loaded") return `Expend ammo (all ${amount})`;
   return targets === null ? `Expend ammo (${amount})` : `Expend ammo (${amount} for ${plural(targets, "target")})`;
 }
 
@@ -55,9 +55,9 @@ export const loadedWord = (unit) => (unit === "charges" ? "available" : "loaded"
 
 export const shortNotice = (remaining, cost, unit) => (remaining < cost ? `⚠ only ${remaining} ${loadedWord(unit)}` : null);
 
-/** The warning for this shot, if any. A whole magazine is only short when it's empty or under the table's minimum. */
+/** The warning for this shot, if any. All loaded is only short when it's empty or under the table's minimum. */
 export function ammoNotice({ remaining, unit, rule }, cost) {
-  if (rule?.style === "magazine" && remaining < Math.max(rule.minimum, 1)) {
+  if (rule?.style === "loaded" && remaining < Math.max(rule.minimum, 1)) {
     return shortNotice(remaining, Infinity, unit) + (rule.minimum > 0 ? `, needs ${rule.minimum}` : "");
   }
   return shortNotice(remaining, cost, unit);
