@@ -1,9 +1,12 @@
 # Changelog
 
-## 0.2.0
+## 1.0.0
 - New settings for tables with their own Auto-Fire rule: **Ammo per target** (default, 2), **Flat rate**, or **Full load** (everything in the weapon) with an optional minimum that only warns.
 - New setting to count hidden tokens in the cone (off by default).
 - A reset button for this module's settings alone.
+- A cone with no one counted in it shows a plain **Expend ammo**, as with no cone.
+- Shift-clicking a button with no amount now says to click normally, instead of doing nothing.
+- Removed leftover Foundry v12 code (v13 is the minimum).
 
 ## 0.1.0
 - First version. An **Expend ammo** button on player Area Fire and Auto-Fire cards.
