@@ -157,7 +157,7 @@ export const onExpendClick = (message, skipBox) => once(message, async () => {
   if (!info) return;
   const suggestion = suggestedCost(info, message);
   if (skipBox && suggestion.cost === null) {
-    ui.notifications.warn("No amount to spend yet. Click without Shift to enter the targets.");
+    ui.notifications.warn("No targets found. Place the cone or select targets, or click without Shift to enter them.");
     return;
   }
   const cost = skipBox ? suggestion.cost : await openConfirmBox({ info, ...suggestion });

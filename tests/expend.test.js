@@ -82,7 +82,7 @@ test("shift-click with no amount to suggest says so and spends nothing", async (
   const ammo = makeAmmo({ value: 20 }), m = makeMessage({ ammo });
   await onExpendClick(m, true);
   assert.equal(ammo.system.uses.value, 20);
-  assert.deepEqual(warnings, ["No amount to spend yet. Click without Shift to enter the targets."]);
+  assert.deepEqual(warnings, ["No targets found. Place the cone or select targets, or click without Shift to enter them."]);
 });
 test("a spent card only ever shows a number from its flag, never markup", () => {
   setWorld();
