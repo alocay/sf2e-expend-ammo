@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- Module description: clearer intro, and removed a duplicate **Full load** row from the **Ammo per target** settings table.
+
 ## 1.0.0
 - New settings for tables with their own Auto-Fire rule: **Ammo per target** (default, 2), **Flat rate**, or **Full load** (everything in the weapon) with an optional minimum that only warns.
 - New setting to count hidden tokens in the cone (off by default).
