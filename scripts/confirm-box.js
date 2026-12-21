@@ -45,31 +45,16 @@ export async function openConfirmBox({ info, cost, targets }) {
     refresh();
   };
 
-  if (foundry.utils.isNewerVersion(game.version, "13")) {
-    const result = await foundry.applications.api.DialogV2.wait({
-      window: { title },
-      content,
-      rejectClose: false,
-      render: (_event, dialog) => activate(dialog.element),
-      buttons: [
-        // Wrapped, because a bare 0 could be taken for "no result"
-        { action: "expend", label: "Expend", default: true, callback: (_event, _button, dialog) => ({ cost: read(dialog.element) }) },
-        { action: "cancel", label: "Cancel", callback: () => null }
-      ]
-    });
-    return result?.cost ?? null;
-  }
-  return new Promise((resolve) => {
-    new Dialog({
-      title,
-      content,
-      default: "expend",
-      render: (html) => activate(html[0].closest?.(".dialog") ?? html[0]),
-      close: () => resolve(null),
-      buttons: {
-        expend: { label: "Expend", callback: (html) => resolve(read(html[0])) },
-        cancel: { label: "Cancel", callback: () => resolve(null) }
-      }
-    }).render(true);
+  const result = await foundry.applications.api.DialogV2.wait({
+    window: { title },
+    content,
+    rejectClose: false,
+    render: (_event, dialog) => activate(dialog.element),
+    buttons: [
+      // Wrapped, because a bare 0 could be taken for "no result"
+      { action: "expend", label: "Expend", default: true, callback: (_event, _button, dialog) => ({ cost: read(dialog.element) }) },
+      { action: "cancel", label: "Cancel", callback: () => null }
+    ]
   });
+  return result?.cost ?? null;
 }

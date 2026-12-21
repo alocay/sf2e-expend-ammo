@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeAmmo, makeMessage, setWorld, warnings } from "./foundry-stub.js";
-const { expend, onExpendClick } = await import("../scripts/expend-ammo.js");
+const { cardHtml, expend, onExpendClick } = await import("../scripts/expend-ammo.js");
 const { boxState } = await import("../scripts/confirm-box.js");
 const flag = (m) => m.flags["sf2e-expend-ammo"]?.expended;
 
@@ -76,4 +76,16 @@ test("onExpendClick: shift-click spends the suggestion once, even when clicked t
 test("onExpendClick: shift-click does nothing when the count is unknown", async () => {
   setWorld(); const ammo = makeAmmo(); await onExpendClick(makeMessage({ ammo }), true);
   assert.equal(ammo.system.uses.value, 20);
+});
+test("shift-click with no amount to suggest says so and spends nothing", async () => {
+  setWorld();
+  const ammo = makeAmmo({ value: 20 }), m = makeMessage({ ammo });
+  await onExpendClick(m, true);
+  assert.equal(ammo.system.uses.value, 20);
+  assert.deepEqual(warnings, ["No amount to spend yet. Click without Shift to enter the targets."]);
+});
+test("a spent card only ever shows a number from its flag, never markup", () => {
+  setWorld();
+  const m = makeMessage({ flags: { "sf2e-expend-ammo": { expended: { amount: "<img src=x onerror=alert(1)>", unit: "rounds" } } } });
+  assert.doesNotMatch(cardHtml(m), /<img/);
 });

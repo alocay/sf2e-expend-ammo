@@ -11,16 +11,12 @@ export function countTargets(tokens, shooterTokenId, countHidden = false) {
   ).length;
 }
 
-/** Foundry's own token-in-region test (v13+). v12 only has the region's token list. */
-const isInside = (token, region) =>
-  typeof token.testInsideRegion === "function" ? token.testInsideRegion(region) : !!region.tokens?.has(token);
-
 /** Count from the cone placed with this card's button, or null when there's none on the viewed scene. */
 export function coneTargetCount(message) {
   const scene = canvas.scene;
   const region = [...(scene?.regions ?? [])].find((r) => r.flags?.[game.system.id]?.messageId === message.id);
   if (!region) return null;
-  const inside = [...scene.tokens].filter((t) => isInside(t, region)).map((t) => ({
+  const inside = [...scene.tokens].filter((t) => t.testInsideRegion(region)).map((t) => ({
     id: t.id,
     actorType: t.actor?.type,
     hidden: t.hidden,

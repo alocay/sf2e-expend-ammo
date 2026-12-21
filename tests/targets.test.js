@@ -23,11 +23,6 @@ test("targetCount: counts tokens inside this card's cone", () => {
   world({ regions: [{ flags: {} }, cone()], tokens: [token("a", true), token("b", false), token("me", true)] });
   assert.equal(targetCount(message), 1);
 });
-test("targetCount: uses region.tokens where Foundry has no point test", () => {
-  const a = token("a", true, { testInsideRegion: undefined }), b = token("b", true, { testInsideRegion: undefined });
-  world({ regions: [cone({ tokens: new Set([a]) })], tokens: [a, b] });
-  assert.equal(targetCount(message), 1);
-});
 test("targetCount: no cone falls back to the shooter's own targets", () => {
   world({ targets: [{ id: "a" }, { id: "me" }] });
   assert.equal(targetCount(message), 1);

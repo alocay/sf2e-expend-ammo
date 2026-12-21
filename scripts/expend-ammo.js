@@ -3,8 +3,8 @@
 // to those cards (players only), with a confirm box to correct the amount, and an Undo.
 
 import {
-  DEFAULT_PER_TARGET, MODULE_ID, ammoNotice, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, planSpend,
-  refundAmount, tracksUses
+  DEFAULT_PER_TARGET, MODULE_ID, ammoNotice, amountText, ammoRemaining, ammoUnit, autoFireCost, buttonLabel, parseCount,
+  planSpend, refundAmount, tracksUses
 } from "./ammo-math.js";
 import { openConfirmBox } from "./confirm-box.js";
 import { autoFireRule, onRenderSettings, registerSettings } from "./settings.js";
@@ -13,12 +13,7 @@ import { targetCount } from "./targets.js";
 Hooks.once("init", () => {
   registerSettings(() => refreshAutoFire());
   Hooks.on("renderSettingsConfig", (_app, form) => onRenderSettings(form));
-  // v13+ passes an HTMLElement to renderChatMessageHTML; v12 passes jQuery to renderChatMessage.
-  if (foundry.utils.isNewerVersion(game.version, "13")) {
-    Hooks.on("renderChatMessageHTML", (message, html) => onRenderMessage(message, html));
-  } else {
-    Hooks.on("renderChatMessage", (message, html) => onRenderMessage(message, html?.[0] ?? html));
-  }
+  Hooks.on("renderChatMessageHTML", (message, html) => onRenderMessage(message, html));
 });
 
 // ---------------------------------------------------------------------------
@@ -90,7 +85,8 @@ export function cardHtml(message) {
   const expended = message.flags[MODULE_ID]?.expended;
   if (expended) {
     const undoButton = usable ? `<button type="button" data-afa-undo ${UNDO}>Undo</button>` : "";
-    return `<div class="sf2e-afa" ${ROW}><button type="button" ${MAIN} disabled>Expended ${amountText(expended.amount, expended.unit)}</button>${undoButton}</div>`;
+    // Flags can be written by the card's author, so only a number from them goes into the HTML.
+    return `<div class="sf2e-afa" ${ROW}><button type="button" ${MAIN} disabled>Expended ${amountText(parseCount(expended.amount), expended.unit)}</button>${undoButton}</div>`;
   }
 
   const { cost, targets } = suggestedCost(info, message);
@@ -160,6 +156,10 @@ export const onExpendClick = (message, skipBox) => once(message, async () => {
   const info = cardInfo(message);
   if (!info) return;
   const suggestion = suggestedCost(info, message);
+  if (skipBox && suggestion.cost === null) {
+    ui.notifications.warn("No amount to spend yet. Click without Shift to enter the targets.");
+    return;
+  }
   const cost = skipBox ? suggestion.cost : await openConfirmBox({ info, ...suggestion });
   if (cost !== null) await expend(message, cost);
 });
